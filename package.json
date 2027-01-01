@@ -1,0 +1,12 @@
+
+{
+  "name": "redis-from-scratch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Redis-inspired in-memory database server built with vanilla JavaScript and Node.js TCP sockets",
+  "scripts": {
+    "dev": "node src/index.js",
+    "test": "node --test"
+  }
+}
