@@ -11,4 +11,12 @@ export class Store {
   get(key) {
     return this.values.get(key.toString("hex"));
   }
+
+  delete(key) {
+    return this.values.delete(key.toString("hex"));
+  }
+
+  exists(key) {
+    return this.values.has(key.toString("hex"));
+  }
 }
