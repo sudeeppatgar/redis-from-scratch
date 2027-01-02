@@ -1,6 +1,7 @@
 
 import net from "node:net";
 import { handleClient } from "./client-handler.js";
+import { Store } from "../store.js";
 
 const HOST = "127.0.0.1";
 const PORT = 6379;
@@ -8,6 +9,7 @@ const PORT = 6379;
 let clientCount = 0;
 
 export function startTCPServer({ host = HOST, port = PORT } = {}) {
+  const store = new Store();
   const server = net.createServer((socket) => {
     clientCount++;
 
@@ -17,7 +19,7 @@ export function startTCPServer({ host = HOST, port = PORT } = {}) {
       `[Client ${clientId}] Connected from ${socket.remoteAddress}:${socket.remotePort}`
     );
 
-    handleClient(socket, clientId);
+    handleClient(socket, clientId, store);
   });
 
   server.listen(port, host, () => {

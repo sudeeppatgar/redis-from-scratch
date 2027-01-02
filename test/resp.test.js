@@ -22,9 +22,9 @@ test("server handles fragmented and pipelined commands", async (t) => {
   t.after(() => socket.destroy());
   await once(socket, "connect");
   socket.write("*1\r\n$4\r\nPI");
-  socket.write("NG\r\n*2\r\n$4\r\nPING\r\n$2\r\né\r\n*1\r\n$3\r\nGET\r\n");
+  socket.write("NG\r\n*2\r\n$4\r\nPING\r\n$2\r\né\r\n*1\r\n$3\r\nFOO\r\n");
   let response = Buffer.alloc(0);
-  const expected = Buffer.from("+PONG\r\n$2\r\né\r\n-ERR unknown command\r\n");
+  const expected = Buffer.from("+PONG\r\n$2\r\né\r\n-ERR unknown command 'foo'\r\n");
   while (response.length < expected.length) {
     const [chunk] = await once(socket, "data");
     response = Buffer.concat([response, chunk]);

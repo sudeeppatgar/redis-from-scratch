@@ -1,6 +1,6 @@
 import { bulkString, parseCommand } from "./resp.js";
 
-export function handleClient(socket, clientId) {
+export function handleClient(socket, clientId, store) {
   let pending = Buffer.alloc(0);
 
   socket.on("data", (data) => {
@@ -11,14 +11,26 @@ export function handleClient(socket, clientId) {
         if (!command) break;
         pending = pending.subarray(command.bytesConsumed);
         const [name, ...args] = command.args;
-        if (name.toString("utf8").toUpperCase() !== "PING") {
-          socket.write("-ERR unknown command\r\n");
-        } else if (args.length === 0) {
-          socket.write("+PONG\r\n");
-        } else if (args.length === 1) {
-          socket.write(bulkString(args[0]));
+        const operation = name.toString("utf8").toUpperCase();
+        if (operation === "PING") {
+          if (args.length === 0) socket.write("+PONG\r\n");
+          else if (args.length === 1) socket.write(bulkString(args[0]));
+          else socket.write("-ERR wrong number of arguments for 'ping' command\r\n");
+        } else if (operation === "SET") {
+          if (args.length !== 2) socket.write("-ERR wrong number of arguments for 'set' command\r\n");
+          else {
+            store.set(args[0], args[1]);
+            socket.write("+OK\r\n");
+          }
+        } else if (operation === "GET") {
+          if (args.length !== 1) socket.write("-ERR wrong number of arguments for 'get' command\r\n");
+          else {
+            const value = store.get(args[0]);
+            socket.write(value === undefined ? "$-1\r\n" : bulkString(value));
+          }
         } else {
-          socket.write("-ERR wrong number of arguments for 'ping' command\r\n");
+          const commandName = name.toString("utf8").toLowerCase().replace(/[^\x20-\x7e]/g, "?");
+          socket.write(`-ERR unknown command '${commandName}'\r\n`);
         }
       }
     } catch (error) {
