@@ -33,4 +33,11 @@ test("SET and GET share data between clients, overwrite, and report missing keys
   assert.equal(await exchange(first, "GET", "missing"), "$-1\r\n");
   assert.equal(await exchange(first, "SET", "name"), "-ERR wrong number of arguments for 'set' command\r\n");
   assert.equal(await exchange(first, "GET"), "-ERR wrong number of arguments for 'get' command\r\n");
+  assert.equal(await exchange(first, "SET", "empty", ""), "+OK\r\n");
+  assert.equal(await exchange(second, "EXISTS", "name", "missing", "empty", "name"), ":3\r\n");
+  assert.equal(await exchange(second, "DEL", "name", "name", "missing"), ":1\r\n");
+  assert.equal(await exchange(first, "GET", "name"), "$-1\r\n");
+  assert.equal(await exchange(first, "EXISTS", "name"), ":0\r\n");
+  assert.equal(await exchange(first, "DEL"), "-ERR wrong number of arguments for 'del' command\r\n");
+  assert.equal(await exchange(first, "EXISTS"), "-ERR wrong number of arguments for 'exists' command\r\n");
 });

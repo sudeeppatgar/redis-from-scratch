@@ -28,6 +28,16 @@ export function handleClient(socket, clientId, store) {
             const value = store.get(args[0]);
             socket.write(value === undefined ? "$-1\r\n" : bulkString(value));
           }
+        } else if (operation === "DEL" || operation === "EXISTS") {
+          if (args.length === 0) {
+            socket.write(`-ERR wrong number of arguments for '${operation.toLowerCase()}' command\r\n`);
+          } else {
+            let count = 0;
+            for (const key of args) {
+              if (operation === "DEL" ? store.delete(key) : store.exists(key)) count++;
+            }
+            socket.write(`:${count}\r\n`);
+          }
         } else {
           const commandName = name.toString("utf8").toLowerCase().replace(/[^\x20-\x7e]/g, "?");
           socket.write(`-ERR unknown command '${commandName}'\r\n`);
